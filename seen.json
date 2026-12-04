@@ -14,6 +14,7 @@
     "id:202200272_1",
     "id:202200273_1",
     "id:202200274_1",
+    "id:202200340_4",
     "id:202200354_1",
     "id:202200377_1",
     "id:202200403_8",
@@ -54,19 +55,29 @@
     "id:202300671_3",
     "id:202300746_4",
     "id:202300746_5",
+    "id:202300746_6",
     "id:202300756_1",
     "id:202300782_1",
     "id:202300806_1",
     "id:202300807_1",
     "id:202300827_1",
+    "id:202300827_2",
     "id:202300828_1",
+    "id:202300828_2",
     "id:202300847_2",
     "id:202300848_2",
     "id:202400003_1",
     "id:202400003_3",
+    "id:202400003_5",
+    "id:202400004_2",
+    "id:202400005_2",
+    "id:202400006_3",
+    "id:202400007_2",
+    "id:202400008_1",
     "id:202400011_2",
     "id:202400012_2",
     "id:202400016_1",
+    "id:202400016_3",
     "id:202400077_1",
     "id:202400077_2",
     "id:202400090_1",
@@ -94,6 +105,7 @@
     "id:202400416_1",
     "id:202400467_1",
     "id:202400481_3",
+    "id:202400511_1",
     "id:202400534_1",
     "id:202400536_1",
     "id:202400537_1",
@@ -102,6 +114,7 @@
     "id:202400548_1",
     "id:202400579_1",
     "id:202400599_3",
+    "id:202400599_4",
     "id:202400603_1",
     "id:202400603_3",
     "id:202400617_3",
@@ -281,6 +294,7 @@
     "id:202500610_1",
     "id:202500611_1",
     "id:202500612_1",
+    "id:202500613_1",
     "id:202500614_1",
     "id:202500615_1",
     "id:202500616_1",
@@ -471,6 +485,15 @@
       "url": "https://www.fss.or.kr/fss/job/openInfo/view.do?menuNo=200476&sdate=2026-01-01&edate=2026-10-13&pageIndex=2&examMgmtNo=202200274&emOpenSeq=1",
       "status": "skipped_by_user",
       "recorded_at": "2026-10-13T08:12:01.006097+00:00"
+    },
+    "id:202200340_4": {
+      "id": "202200340_4",
+      "key": "id:202200340_4",
+      "title": "주식회사 하나은행 제재관련 공시",
+      "date": "2026.11.30",
+      "url": "https://www.fss.or.kr/fss/job/openInfo/view.do?menuNo=200476&sdate=2026-01-01&edate=2026-12-04&pageIndex=1&examMgmtNo=202200340&emOpenSeq=4",
+      "status": "notified",
+      "recorded_at": "2026-12-04 10:50:26"
     },
     "id:202200354_1": {
       "id": "202200354_1",
@@ -832,6 +855,15 @@
       "status": "skipped_by_user",
       "recorded_at": "2026-10-13T08:12:01.006097+00:00"
     },
+    "id:202300746_6": {
+      "id": "202300746_6",
+      "key": "id:202300746_6",
+      "title": "주식회사 하나은행 제재관련 공시",
+      "date": "2026.12.04",
+      "url": "https://www.fss.or.kr/fss/job/openInfo/view.do?menuNo=200476&sdate=2026-01-01&edate=2026-12-04&pageIndex=1&examMgmtNo=202300746&emOpenSeq=6",
+      "status": "notified",
+      "recorded_at": "2026-12-04 10:50:25"
+    },
     "id:202300756_1": {
       "id": "202300756_1",
       "key": "id:202300756_1",
@@ -877,6 +909,15 @@
       "status": "notified_or_baseline",
       "recorded_at": "2026-05-08 backfill after bulk recovery"
     },
+    "id:202300827_2": {
+      "id": "202300827_2",
+      "key": "id:202300827_2",
+      "title": "미래에셋증권 주식회사 제재관련 공시",
+      "date": "2026.11.25",
+      "url": "https://www.fss.or.kr/fss/job/openInfo/view.do?menuNo=200476&sdate=2026-01-01&edate=2026-12-04&pageIndex=2&examMgmtNo=202300827&emOpenSeq=2",
+      "status": "notified",
+      "recorded_at": "2026-12-04 10:50:26"
+    },
     "id:202300828_1": {
       "id": "202300828_1",
       "key": "id:202300828_1",
@@ -885,6 +926,15 @@
       "url": "https://www.fss.or.kr/fss/job/openInfo/view.do?menuNo=200476&sdate=2026-01-01&edate=2026-05-08&pageIndex=14&examMgmtNo=202300828&emOpenSeq=1",
       "status": "notified_or_baseline",
       "recorded_at": "2026-05-08 backfill after bulk recovery"
+    },
+    "id:202300828_2": {
+      "id": "202300828_2",
+      "key": "id:202300828_2",
+      "title": "KB증권주식회사 제재관련 공시",
+      "date": "2026.11.25",
+      "url": "https://www.fss.or.kr/fss/job/openInfo/view.do?menuNo=200476&sdate=2026-01-01&edate=2026-12-04&pageIndex=2&examMgmtNo=202300828&emOpenSeq=2",
+      "status": "notified",
+      "recorded_at": "2026-12-04 10:50:26"
     },
     "id:202300847_2": {
       "id": "202300847_2",
@@ -922,6 +972,60 @@
       "status": "notified",
       "recorded_at": "2026-06-22 04:24:16"
     },
+    "id:202400003_5": {
+      "id": "202400003_5",
+      "key": "id:202400003_5",
+      "title": "한국투자증권 제재관련 공시",
+      "date": "2026.11.25",
+      "url": "https://www.fss.or.kr/fss/job/openInfo/view.do?menuNo=200476&sdate=2026-01-01&edate=2026-12-04&pageIndex=2&examMgmtNo=202400003&emOpenSeq=5",
+      "status": "notified",
+      "recorded_at": "2026-12-04 10:50:26"
+    },
+    "id:202400004_2": {
+      "id": "202400004_2",
+      "key": "id:202400004_2",
+      "title": "국민은행 제재관련 공시",
+      "date": "2026.12.03",
+      "url": "https://www.fss.or.kr/fss/job/openInfo/view.do?menuNo=200476&sdate=2026-01-01&edate=2026-12-04&pageIndex=1&examMgmtNo=202400004&emOpenSeq=2",
+      "status": "notified",
+      "recorded_at": "2026-12-04 10:50:26"
+    },
+    "id:202400005_2": {
+      "id": "202400005_2",
+      "key": "id:202400005_2",
+      "title": "신한은행 제재관련 공시",
+      "date": "2026.12.03",
+      "url": "https://www.fss.or.kr/fss/job/openInfo/view.do?menuNo=200476&sdate=2026-01-01&edate=2026-12-04&pageIndex=1&examMgmtNo=202400005&emOpenSeq=2",
+      "status": "notified",
+      "recorded_at": "2026-12-04 10:50:26"
+    },
+    "id:202400006_3": {
+      "id": "202400006_3",
+      "key": "id:202400006_3",
+      "title": "농협은행주식회사 제재관련 공시",
+      "date": "2026.12.03",
+      "url": "https://www.fss.or.kr/fss/job/openInfo/view.do?menuNo=200476&sdate=2026-01-01&edate=2026-12-04&pageIndex=1&examMgmtNo=202400006&emOpenSeq=3",
+      "status": "notified",
+      "recorded_at": "2026-12-04 10:50:26"
+    },
+    "id:202400007_2": {
+      "id": "202400007_2",
+      "key": "id:202400007_2",
+      "title": "주식회사 하나은행 제재관련 공시",
+      "date": "2026.12.03",
+      "url": "https://www.fss.or.kr/fss/job/openInfo/view.do?menuNo=200476&sdate=2026-01-01&edate=2026-12-04&pageIndex=1&examMgmtNo=202400007&emOpenSeq=2",
+      "status": "notified",
+      "recorded_at": "2026-12-04 10:50:25"
+    },
+    "id:202400008_1": {
+      "id": "202400008_1",
+      "key": "id:202400008_1",
+      "title": "한국스탠다드차타드은행 제재관련 공시",
+      "date": "2026.12.03",
+      "url": "https://www.fss.or.kr/fss/job/openInfo/view.do?menuNo=200476&sdate=2026-01-01&edate=2026-12-04&pageIndex=1&examMgmtNo=202400008&emOpenSeq=1",
+      "status": "notified",
+      "recorded_at": "2026-12-04 10:50:25"
+    },
     "id:202400011_2": {
       "id": "202400011_2",
       "key": "id:202400011_2",
@@ -948,6 +1052,15 @@
       "url": "https://www.fss.or.kr/fss/job/openInfo/view.do?menuNo=200476&sdate=2026-01-01&edate=2026-05-08&pageIndex=14&examMgmtNo=202400016&emOpenSeq=1",
       "status": "notified_or_baseline",
       "recorded_at": "2026-05-08 backfill after bulk recovery"
+    },
+    "id:202400016_3": {
+      "id": "202400016_3",
+      "key": "id:202400016_3",
+      "title": "삼성증권(주) 제재관련 공시",
+      "date": "2026.11.26",
+      "url": "https://www.fss.or.kr/fss/job/openInfo/view.do?menuNo=200476&sdate=2026-01-01&edate=2026-12-04&pageIndex=2&examMgmtNo=202400016&emOpenSeq=3",
+      "status": "notified",
+      "recorded_at": "2026-12-04 10:50:26"
     },
     "id:202400077_1": {
       "id": "202400077_1",
@@ -1192,6 +1305,15 @@
       "status": "notified_or_baseline",
       "recorded_at": "2026-05-08 backfill after bulk recovery"
     },
+    "id:202400511_1": {
+      "id": "202400511_1",
+      "key": "id:202400511_1",
+      "title": "수협은행 제재관련 공시",
+      "date": "2026.12.03",
+      "url": "https://www.fss.or.kr/fss/job/openInfo/view.do?menuNo=200476&sdate=2026-01-01&edate=2026-12-04&pageIndex=1&examMgmtNo=202400511&emOpenSeq=1",
+      "status": "notified",
+      "recorded_at": "2026-12-04 10:50:25"
+    },
     "id:202400534_1": {
       "id": "202400534_1",
       "key": "id:202400534_1",
@@ -1263,6 +1385,15 @@
       "url": "https://www.fss.or.kr/fss/job/openInfo/view.do?menuNo=200476&sdate=2026-01-01&edate=2026-06-22&pageIndex=1&examMgmtNo=202400599&emOpenSeq=3",
       "status": "notified",
       "recorded_at": "2026-06-22 10:40:05"
+    },
+    "id:202400599_4": {
+      "id": "202400599_4",
+      "key": "id:202400599_4",
+      "title": "우리은행 제재관련 공시",
+      "date": "2026.12.03",
+      "url": "https://www.fss.or.kr/fss/job/openInfo/view.do?menuNo=200476&sdate=2026-01-01&edate=2026-12-04&pageIndex=1&examMgmtNo=202400599&emOpenSeq=4",
+      "status": "notified",
+      "recorded_at": "2026-12-04 10:50:25"
     },
     "id:202400603_1": {
       "id": "202400603_1",
@@ -2875,6 +3006,15 @@
       "status": "skipped_by_user",
       "recorded_at": "2026-10-13T08:12:01.006097+00:00"
     },
+    "id:202500613_1": {
+      "id": "202500613_1",
+      "key": "id:202500613_1",
+      "title": "인카금융서비스㈜ 제재관련 공시",
+      "date": "2026.11.24",
+      "url": "https://www.fss.or.kr/fss/job/openInfo/view.do?menuNo=200476&sdate=2026-01-01&edate=2026-12-04&pageIndex=3&examMgmtNo=202500613&emOpenSeq=1",
+      "status": "notified",
+      "recorded_at": "2026-12-04 10:50:26"
+    },
     "id:202500614_1": {
       "id": "202500614_1",
       "key": "id:202500614_1",
@@ -3443,6 +3583,6 @@
       "recorded_at": "2026-12-03 21:12:09"
     }
   },
-  "latest_notice_date": "2026.12.02",
-  "saved_at": "2026-12-03 21:12:09"
+  "latest_notice_date": "2026.12.04",
+  "saved_at": "2026-12-04 10:50:26"
 }
