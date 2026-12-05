@@ -75,7 +75,9 @@
     "id:202400007_2",
     "id:202400008_1",
     "id:202400011_2",
+    "id:202400011_3",
     "id:202400012_2",
+    "id:202400012_3",
     "id:202400016_1",
     "id:202400016_3",
     "id:202400077_1",
@@ -1035,6 +1037,15 @@
       "status": "notified_or_baseline",
       "recorded_at": "2026-05-08 backfill after bulk recovery"
     },
+    "id:202400011_3": {
+      "id": "202400011_3",
+      "key": "id:202400011_3",
+      "title": "신한투자증권 주식회사 제재관련 공시",
+      "date": "2026.11.25",
+      "url": "https://www.fss.or.kr/fss/job/openInfo/view.do?menuNo=200476&sdate=2026-01-01&edate=2026-12-05&pageIndex=2&examMgmtNo=202400011&emOpenSeq=3",
+      "status": "notified",
+      "recorded_at": "2026-12-05 03:06:00"
+    },
     "id:202400012_2": {
       "id": "202400012_2",
       "key": "id:202400012_2",
@@ -1043,6 +1054,15 @@
       "url": "https://www.fss.or.kr/fss/job/openInfo/view.do?menuNo=200476&sdate=2026-01-01&edate=2026-05-08&pageIndex=13&examMgmtNo=202400012&emOpenSeq=2",
       "status": "notified_or_baseline",
       "recorded_at": "2026-05-08 backfill after bulk recovery"
+    },
+    "id:202400012_3": {
+      "id": "202400012_3",
+      "key": "id:202400012_3",
+      "title": "NH투자증권 제재관련 공시",
+      "date": "2026.11.25",
+      "url": "https://www.fss.or.kr/fss/job/openInfo/view.do?menuNo=200476&sdate=2026-01-01&edate=2026-12-05&pageIndex=2&examMgmtNo=202400012&emOpenSeq=3",
+      "status": "notified",
+      "recorded_at": "2026-12-05 03:06:00"
     },
     "id:202400016_1": {
       "id": "202400016_1",
@@ -3584,5 +3604,5 @@
     }
   },
   "latest_notice_date": "2026.12.04",
-  "saved_at": "2026-12-04 10:50:26"
+  "saved_at": "2026-12-05 03:06:00"
 }
