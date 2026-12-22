@@ -1,10 +1,10 @@
 {
-  "last_run_at": "2026-12-22T02:53:22.972125+00:00",
-  "last_collection_success_at": "2026-12-22T02:53:22.972145+00:00",
+  "last_run_at": "2026-12-22T12:59:10.506686+00:00",
+  "last_collection_success_at": "2026-12-22T12:59:10.506703+00:00",
   "outcome": "success",
   "collected": 300,
-  "attempted": 0,
-  "succeeded": 0,
+  "attempted": 2,
+  "succeeded": 2,
   "failed": 0,
-  "last_notification_success_at": "2026-12-18T07:12:37.349354+00:00"
+  "last_notification_success_at": "2026-12-22T12:59:10.784580+00:00"
 }
