@@ -1,8 +1,10 @@
 import json
 import tempfile
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
+from urllib.parse import parse_qs, urlparse
 
 import monitor
 
@@ -55,15 +57,22 @@ class MonitorRunOnceTest(unittest.TestCase):
             def raise_for_status(self):
                 return None
 
-        with patch.object(
-            monitor,
-            "request_with_retry",
-            side_effect=[Response(page_1), Response(page_2)],
-        ) as request:
+        with (
+            patch.object(monitor, "list_date_window", return_value=("2026-12-01", "2027-01-01")),
+            patch.object(
+                monitor,
+                "request_with_retry",
+                side_effect=[Response(page_1), Response(page_2)],
+            ) as request,
+        ):
             items = monitor.fetch_list(max_pages=2)
 
         self.assertEqual([item["key"] for item in items], ["id:202600001_1", "id:202600002_1"])
         self.assertEqual(request.call_count, 2)
+        requested = [urlparse(call.args[1]) for call in request.call_args_list]
+        self.assertEqual([parse_qs(url.query)["pageIndex"] for url in requested], [["1"], ["2"]])
+        self.assertEqual([parse_qs(url.query)["sdate"] for url in requested], [["2026-12-01"], ["2026-12-01"]])
+        self.assertEqual([parse_qs(url.query)["edate"] for url in requested], [["2027-01-01"], ["2027-01-01"]])
 
     def test_parse_list_page_ignores_non_notice_links(self):
         html = """
@@ -155,17 +164,55 @@ class MonitorRunOnceTest(unittest.TestCase):
             self.assertIn("last_notification_success_at", health)
             self.assertNotIn("secret-url", json.dumps(health))
 
-    def test_collection_and_empty_parse_fail_without_touching_seen(self):
-        for result in (RuntimeError("secret-url"), []):
+    def test_collection_and_parse_fail_without_touching_seen(self):
+        for result, outcome in (
+            (RuntimeError("secret-url"), "collection_failed"),
+            (monitor.ListParseError("broken"), "parse_failed"),
+        ):
             with tempfile.TemporaryDirectory() as tmp:
                 state = Path(tmp) / "seen.json"
                 original = '{"seen_keys": ["id:old"]}'
                 state.write_text(original)
-                fetch = patch.object(monitor, "fetch_list", side_effect=result) if isinstance(result, Exception) else patch.object(monitor, "fetch_list", return_value=result)
-                with patch.object(monitor, "SEEN_FILE", state), fetch:
+                with (
+                    patch.object(monitor, "SEEN_FILE", state),
+                    patch.object(monitor, "fetch_list", side_effect=result),
+                ):
                     with self.assertRaises(monitor.MonitorRunError):
                         monitor.run_once()
                 self.assertEqual(state.read_text(), original)
+                health = json.loads(state.with_name("monitor_health.json").read_text())
+                self.assertEqual(health["outcome"], outcome)
+
+    def test_empty_valid_list_succeeds_without_touching_seen(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state = Path(tmp) / "seen.json"
+            original = '{"seen_keys": ["id:old"], "latest_notice_date": "2026.12.30"}'
+            state.write_text(original)
+            with (
+                patch.object(monitor, "SEEN_FILE", state),
+                patch.object(monitor, "fetch_list", return_value=[]),
+                patch.object(monitor, "send_slack_link_alert") as send,
+            ):
+                self.assertEqual(monitor.run_once(), 0)
+            send.assert_not_called()
+            self.assertEqual(state.read_text(), original)
+            health = json.loads(state.with_name("monitor_health.json").read_text())
+            self.assertEqual(health["outcome"], "success")
+            self.assertEqual(health["collected"], 0)
+
+    def test_already_seen_items_are_not_renotified(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state = Path(tmp) / "seen.json"
+            state.write_text('{"seen_keys": ["id:seen_item"], "latest_notice_date": "2026.12.30"}')
+            seen_item = item("seen_item", "2026.12.30", "이미 알림한 공시")
+            with (
+                patch.object(monitor, "SEEN_FILE", state),
+                patch.object(monitor, "fetch_list", return_value=[seen_item]),
+                patch.object(monitor, "send_slack_link_alert") as send,
+            ):
+                self.assertEqual(monitor.run_once(), 0)
+            send.assert_not_called()
+            self.assertEqual(json.loads(state.read_text())["seen_keys"], ["id:seen_item"])
 
     def test_dry_run_does_not_send_or_write(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -212,6 +259,76 @@ class MonitorRunOnceTest(unittest.TestCase):
             with self.assertRaises(SystemExit) as error:
                 monitor.main()
             self.assertEqual(error.exception.code, 1)
+
+    def test_list_date_window_uses_korea_time_across_year_boundary(self):
+        # 2026-12-31 21:43 UTC == 2027-01-01 06:43 KST
+        now = datetime(2026, 12, 31, 21, 43, tzinfo=timezone.utc)
+        self.assertEqual(
+            monitor.list_date_window(now=now, lookback_days=90),
+            ("2026-10-03", "2027-01-01"),
+        )
+        self.assertEqual(
+            monitor.list_date_window(now=datetime(2027, 1, 1, 2, 7, tzinfo=timezone.utc), lookback_days=90),
+            ("2026-10-03", "2027-01-01"),
+        )
+
+    def test_fetch_list_treats_valid_empty_page_as_zero_items(self):
+        empty_page = """
+        <table>
+          <caption>검사제재현황 목록</caption>
+          <thead><tr><th>번호</th><th>제재대상기관</th><th>제재조치요구일</th></tr></thead>
+          <tbody><tr><td colspan="6">자료가 없습니다. 다른 검색조건을 선택해주세요</td></tr></tbody>
+        </table>
+        """
+
+        class Response:
+            def __init__(self, text):
+                self.text = text
+
+            def raise_for_status(self):
+                return None
+
+        with (
+            patch.object(monitor, "list_date_window", return_value=("2027-01-01", "2027-01-01")),
+            patch.object(monitor, "request_with_retry", return_value=Response(empty_page)) as request,
+        ):
+            items = monitor.fetch_list(max_pages=30)
+
+        self.assertEqual(items, [])
+        self.assertEqual(request.call_count, 1)
+        query = parse_qs(urlparse(request.call_args.args[1]).query)
+        self.assertEqual(query["sdate"], ["2027-01-01"])
+        self.assertEqual(query["edate"], ["2027-01-01"])
+
+    def test_fetch_list_raises_when_page_structure_is_broken(self):
+        class Response:
+            def __init__(self, text):
+                self.text = text
+
+            def raise_for_status(self):
+                return None
+
+        with (
+            patch.object(monitor, "list_date_window", return_value=("2026-12-01", "2027-01-01")),
+            patch.object(monitor, "request_with_retry", return_value=Response("<html><body>blocked</body></html>")),
+        ):
+            with self.assertRaises(monitor.ListParseError):
+                monitor.fetch_list(max_pages=2)
+
+    def test_dry_run_empty_list_does_not_send_or_write(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state = Path(tmp) / "seen.json"
+            state.write_text('{"seen_keys": ["id:old"]}')
+            original = state.read_bytes()
+            with (
+                patch.object(monitor, "SEEN_FILE", state),
+                patch.object(monitor, "fetch_list", return_value=[]),
+                patch.object(monitor, "send_slack_link_alert") as send,
+            ):
+                self.assertEqual(monitor.run_once(dry_run=True), 0)
+            send.assert_not_called()
+            self.assertEqual(state.read_bytes(), original)
+            self.assertFalse(state.with_name("monitor_health.json").exists())
 
 
 if __name__ == "__main__":
