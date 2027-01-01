@@ -28,10 +28,11 @@ import shutil
 import subprocess
 import sys
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional
 from urllib.parse import parse_qsl, quote, unquote, urlencode, urljoin, urlparse, urlunparse
+from zoneinfo import ZoneInfo
 
 import requests
 from slack_notifications import TARGET_SLACK_CHANNEL_ID, send_slack_message
@@ -70,6 +71,13 @@ HEADERS = {
 REQUEST_RETRY = 3
 REQUEST_BACKOFF_SEC = 2
 DEFAULT_MAX_LIST_PAGES = int(os.getenv("FSS_MAX_LIST_PAGES", "30"))
+KST = ZoneInfo("Asia/Seoul")
+# 연말 결정·연초 게시 공시를 놓치지 않도록 한국 시간 기준 최근 90일을 조회한다.
+DEFAULT_LOOKBACK_DAYS = int(os.getenv("FSS_LOOKBACK_DAYS", "90"))
+EMPTY_LIST_MARKERS = (
+    "자료가 없습니다",
+    "There is no data",
+)
 
 
 # ============================================================
@@ -362,12 +370,67 @@ def build_detail_url(href: str, onclick: str, item_id: str) -> str:
     return abs_href
 
 
-def list_page_url(page_index: int) -> str:
-    """목록 페이지 번호를 반영한 URL을 만든다."""
+def korea_today(now: Optional[datetime] = None) -> date:
+    """한국 시간 기준 오늘 날짜를 반환한다. GitHub Actions 기본 시계는 UTC이다."""
+    if now is None:
+        current = datetime.now(KST)
+    elif now.tzinfo is None:
+        current = now.replace(tzinfo=KST)
+    else:
+        current = now.astimezone(KST)
+    return current.date()
+
+
+def list_date_window(
+    now: Optional[datetime] = None,
+    lookback_days: Optional[int] = None,
+) -> tuple[str, str]:
+    """
+    금감원 목록 조회 기간(YYYY-MM-DD)을 한국 시간으로 계산한다.
+    날짜를 생략하면 사이트가 올해 1월 1일~오늘로 채워 연초에는 목록이 비므로,
+    연말·연초를 포함해 최근 기간을 명시적으로 조회한다.
+    """
+    days = DEFAULT_LOOKBACK_DAYS if lookback_days is None else lookback_days
+    today = korea_today(now)
+    start = today - timedelta(days=max(1, days))
+    return start.isoformat(), today.isoformat()
+
+
+def list_page_url(page_index: int, sdate: str = "", edate: str = "") -> str:
+    """목록 페이지 번호와 조회 기간을 반영한 URL을 만든다."""
     parsed = urlparse(FSS_LIST_URL)
     query = dict(parse_qsl(parsed.query, keep_blank_values=True))
     query["pageIndex"] = str(page_index)
+    if sdate:
+        query["sdate"] = sdate
+    if edate:
+        query["edate"] = edate
     return urlunparse(parsed._replace(query=urlencode(query)))
+
+
+class ListParseError(RuntimeError):
+    """목록 페이지 구조가 예상과 달라 공시 여부를 판단할 수 없다."""
+
+
+def notice_list_table(soup: BeautifulSoup):
+    """검사제재현황 목록 표를 찾는다."""
+    for table in soup.select("table"):
+        caption = table.find("caption")
+        caption_text = caption.get_text(" ", strip=True) if caption else ""
+        if "검사제재현황" in caption_text:
+            return table
+        headers = [th.get_text(" ", strip=True) for th in table.select("th")]
+        if "제재대상기관" in headers and "제재조치요구일" in headers:
+            return table
+    return None
+
+
+def is_empty_notice_list(table) -> bool:
+    """조회 결과가 없는 정상 목록 페이지인지 확인한다."""
+    if table is None:
+        return False
+    text = table.get_text(" ", strip=True)
+    return any(marker in text for marker in EMPTY_LIST_MARKERS)
 
 
 def parse_list_page(html_text: str) -> list[dict]:
@@ -449,23 +512,41 @@ def parse_list_page(html_text: str) -> list[dict]:
     return list(items.values())
 
 
-def fetch_list(max_pages: int = DEFAULT_MAX_LIST_PAGES) -> list[dict]:
+def fetch_list(
+    max_pages: int = DEFAULT_MAX_LIST_PAGES,
+    now: Optional[datetime] = None,
+    lookback_days: Optional[int] = None,
+) -> list[dict]:
     """
     금감원 징계공시 목록 페이지에서 공시 항목을 가져온다.
     대량 게시 때 신규 공시가 1페이지 밖으로 밀릴 수 있으므로 여러 페이지를 훑는다.
     반환: [{"id": "12345", "key": "id:12345", "title": "...", "date": "...", "url": "..."}, ...]
+    조회 기간이 비어 있으면 빈 목록을 반환하고, 페이지 구조가 깨지면 ListParseError를 낸다.
     """
+    sdate, edate = list_date_window(now=now, lookback_days=lookback_days)
     print("금감원 사이트 접속 중...")
+    print(f"  조회 기간: {sdate} ~ {edate} (KST)")
 
     items: dict[str, dict] = {}
+    pages_scanned = 0
 
     for page_index in range(1, max(1, max_pages) + 1):
-        resp = request_with_retry("GET", list_page_url(page_index), headers=HEADERS, timeout=30)
+        resp = request_with_retry(
+            "GET",
+            list_page_url(page_index, sdate=sdate, edate=edate),
+            headers=HEADERS,
+            timeout=30,
+        )
         resp.raise_for_status()
+        pages_scanned += 1
 
         page_items = parse_list_page(resp.text)
         if not page_items:
-            break
+            soup = BeautifulSoup(resp.text, "html.parser")
+            table = notice_list_table(soup)
+            if table is not None and is_empty_notice_list(table):
+                break
+            raise ListParseError("공시 목록 구조를 해석하지 못했습니다")
 
         before_count = len(items)
         for item in page_items:
@@ -477,7 +558,7 @@ def fetch_list(max_pages: int = DEFAULT_MAX_LIST_PAGES) -> list[dict]:
     result = list(items.values())
     result.sort(key=lambda x: (parse_date(x.get("date", "")), x.get("id", "")), reverse=True)
 
-    print(f"  → 공시 후보 {len(result)}건 확인 ({max(1, max_pages)}페이지 스캔)")
+    print(f"  → 공시 후보 {len(result)}건 확인 ({pages_scanned}페이지 스캔)")
     return result
 
 
@@ -656,18 +737,33 @@ def run_once(dry_run=False) -> int:
 
     try:
         items = fetch_list()
+    except ListParseError:
+        if not dry_run:
+            write_health(last_run_at=utc_now_text(), outcome="parse_failed")
+        raise MonitorRunError("공시 목록 파싱 실패") from None
     except Exception:
         if not dry_run:
             write_health(last_run_at=utc_now_text(), outcome="collection_failed")
         raise MonitorRunError("금감원 사이트 수집 실패") from None
 
-    if not items:
-        if not dry_run:
-            write_health(last_run_at=utc_now_text(), outcome="parse_failed")
-        raise MonitorRunError("공시 목록 파싱 실패")
-
     first_run = not SEEN_FILE.exists()
     seen, latest_notice_date = load_state()
+
+    if not items:
+        if dry_run:
+            print(json.dumps({"dry_run": True, "first_run": first_run,
+                              "collected": 0, "pending": 0,
+                              "pending_items": []}, ensure_ascii=False, indent=2))
+            return 0
+        if first_run:
+            print("\n조회 기간에 공시가 없어 기준선을 저장하지 않았습니다.")
+            write_health(last_run_at=utc_now_text(), last_collection_success_at=utc_now_text(),
+                         outcome="success", collected=0, attempted=0, succeeded=0, failed=0)
+            return 0
+        print("\n새로운 공시 없음 ✓")
+        write_health(last_run_at=utc_now_text(), last_collection_success_at=utc_now_text(),
+                     outcome="success", collected=0, attempted=0, succeeded=0, failed=0)
+        return 0
 
     if dry_run:
         pending = [i for i in items if i["key"] not in seen]
@@ -823,7 +919,9 @@ def run_test(check_times: list[str]):
             print(f"  ✓ 성공! 공시 후보 {len(items)}건 확인")
             print(f"  최신 공시: {items[0]['title'][:60]}")
         else:
-            print("  ⚠ 접속은 됐는데 목록 파싱 실패")
+            print("  ✓ 접속 성공, 조회 기간에 공시 없음")
+    except ListParseError as e:
+        print(f"  ⚠ 접속은 됐는데 목록 파싱 실패: {e}")
     except Exception as e:
         print(f"  ❌ 접속 실패: {e}")
 
