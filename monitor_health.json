@@ -1,8 +1,8 @@
 {
-  "last_run_at": "2027-01-01T02:07:25.635849+00:00",
-  "last_collection_success_at": "2026-12-31T13:30:01.925219+00:00",
-  "outcome": "parse_failed",
-  "collected": 300,
+  "last_run_at": "2027-01-01T13:57:47.315177+00:00",
+  "last_collection_success_at": "2027-01-01T13:57:47.315191+00:00",
+  "outcome": "success",
+  "collected": 96,
   "attempted": 0,
   "succeeded": 0,
   "failed": 0,
